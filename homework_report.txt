@@ -1,0 +1,149 @@
+==========================================
+ОТЧЕТ ПО ВЫПОЛНЕНИЮ ЗАДАНИЯ
+Системное администрирование: настройка прав доступа
+==========================================
+
+Дата выполнения: $(date)
+Система: Ubuntu WSL
+
+1. СОЗДАНИЕ СТРУКТУРЫ ДИРЕКТОРИЙ
+==========================================
+
+2. СОЗДАННЫЕ ПОЛЬЗОВАТЕЛИ
+==========================================
+Buh:x:1000:1000::/home/Buh:/bin/bash
+Hr:x:1001:1001::/home/Hr:/bin/bash
+Pr:x:1002:1002::/home/Pr:/bin/bash
+Sup:x:1003:1003::/home/Sup:/bin/bash
+HD_1:x:1004:1004::/home/HD_1:/bin/bash
+
+3. СОЗДАННЫЕ ГРУППЫ
+==========================================
+buh_group:x:1005:Buh
+hr_group:x:1006:Hr
+pr_group:x:1007:Pr
+sup_group:x:1008:Sup
+buh_sup:x:1009:Buh
+hr_pr:x:1010:Hr
+pr_buh:x:1011:Pr
+sup_buh_read:x:1012:Sup
+hd1_full:x:1013:HD_1,Hr,Pr,Sup
+hd1_hr_read:x:1014:HD_1
+buh_readers:x:1015:Sup,Pr
+
+4. ПРАВА ДОСТУПА К ДИРЕКТОРИЯМ
+==========================================
+total 24
+drwxr-xr-x  6 root root        4096 Mar 26 12:14 .
+drwxr-xr-x 14 root root        4096 Mar 26 12:14 ..
+drwxrwx---  2 Buh  hd1_full    4096 Mar 26 12:50 Buhgalter
+drwxr-x---  2 Hr   hd1_hr_read 4096 Mar 26 12:14 HR
+drwxrwx---  2 Pr   hd1_full    4096 Mar 26 12:46 PR
+drwxrwx---  2 Sup  hd1_full    4096 Mar 26 12:46 Supply_department
+
+5. ПРОВЕРКА ПРАВ ДЛЯ КАЖДОГО ПОЛЬЗОВАТЕЛЯ
+==========================================
+
+--- Пользователь Buh ---
+Доступ к Buhgalter:
+buh_file1.txt
+buh_file2.txt
+file1.txt
+file2.txt
+pr_final_test.txt
+Доступ к Supply_department:
+ls: cannot open directory '/var/data/Supply_department/': Permission denied
+Доступ к HR (должен быть закрыт):
+ls: cannot open directory '/var/data/HR/': Permission denied
+
+--- Пользователь Hr ---
+Доступ к HR:
+Доступ к PR:
+hd1_test.txt
+hd1_test2.txt
+pr_test.txt
+
+--- Пользователь Pr ---
+Доступ к PR:
+hd1_test.txt
+hd1_test2.txt
+pr_test.txt
+Доступ к Buhgalter:
+buh_file1.txt
+buh_file2.txt
+file1.txt
+file2.txt
+pr_final_test.txt
+
+--- Пользователь Sup ---
+Доступ к Supply_department:
+hd1_test.txt
+sup_test.txt
+Доступ к Buhgalter (чтение):
+buh_file1.txt
+buh_file2.txt
+file1.txt
+file2.txt
+pr_final_test.txt
+
+--- Пользователь HD_1 ---
+Доступ к PR:
+hd1_test.txt
+hd1_test2.txt
+pr_test.txt
+Доступ к Supply_department:
+hd1_test.txt
+sup_test.txt
+Доступ к Buhgalter:
+buh_file1.txt
+buh_file2.txt
+file1.txt
+file2.txt
+pr_final_test.txt
+Доступ к HR (чтение):
+
+6. РЕКУРСИВНЫЕ ПРАВА НА ФАЙЛЫ
+==========================================
+Buhgalter:
+total 8
+drwxrwx--- 2 Buh  hd1_full 4096 Mar 26 12:50 .
+drwxr-xr-x 6 root root     4096 Mar 26 12:14 ..
+-rw-rwxr-- 1 root root        0 Mar 26 12:37 buh_file1.txt
+-rw-rwxr-- 1 root root        0 Mar 26 12:37 buh_file2.txt
+-rw-rwxr-- 1 root root        0 Mar 26 12:22 file1.txt
+-rw-rwxr-- 1 root root        0 Mar 26 12:22 file2.txt
+-rw-rw-r-- 1 Pr   Pr          0 Mar 26 12:49 pr_final_test.txt
+-rw-rw-r-- 1 Sup  Sup         0 Mar 26 12:50 sup_final_test.txt
+-rw-rw-r-- 1 Sup  Sup         0 Mar 26 12:45 sup_test.txt
+
+HR:
+total 8
+drwxr-x--- 2 Hr   hd1_hr_read 4096 Mar 26 12:14 .
+drwxr-xr-x 6 root root        4096 Mar 26 12:14 ..
+
+PR:
+total 8
+drwxrwx--- 2 Pr   hd1_full 4096 Mar 26 12:46 .
+drwxr-xr-x 6 root root     4096 Mar 26 12:14 ..
+-rw-rw-r-- 1 HD_1 HD_1        0 Mar 26 12:41 hd1_test.txt
+-rw-rw-r-- 1 HD_1 HD_1        0 Mar 26 12:46 hd1_test2.txt
+-rw-rw-r-- 1 Pr   Pr          0 Mar 26 12:44 pr_test.txt
+
+Supply_department:
+total 8
+drwxrwx--- 2 Sup  hd1_full 4096 Mar 26 12:46 .
+drwxr-xr-x 6 root root     4096 Mar 26 12:14 ..
+-rw-rw-r-- 1 HD_1 HD_1        0 Mar 26 12:46 hd1_test.txt
+-rw-rw-r-- 1 Sup  Sup         0 Mar 26 12:45 sup_test.txt
+
+==========================================
+==========================================
+
+7. ИСПРАВЛЕНИЕ: ДОСТУП BUH К SUPPLY_DEPARTMENT
+==========================================
+Buh добавлен в группу hd1_full:
+uid=1000(Buh) gid=1000(Buh) groups=1000(Buh),1005(buh_group),1009(buh_sup),1013(hd1_full)
+
+Проверка доступа Buh к Supply_department:
+hd1_test.txt
+sup_test.txt
